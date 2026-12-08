@@ -275,32 +275,73 @@ section { padding:4.2rem 0 4.6rem; border-bottom:1px solid var(--line); }
 }
 .shelf-scroll::-webkit-scrollbar { display:none; }
 .shelf-inner { width:max-content; min-width:100%; }
+/* A book is a box, and we draw two of its sides: the spine and the
+   front cover. The spine faces the reader. The cover joins the
+   spine's right edge and points into the page, so the reader sees
+   the cover edge-on.
+
+   The picked book turns 90 degrees about that edge, so its cover
+   faces the reader. Its width grows from --thick to --wide, which
+   moves the next books over to make room. */
 .shelf {
-  display:flex; align-items:flex-end; gap:5px; flex-wrap:nowrap;
-  padding:14px 1rem 0; min-height:280px;
+  --tall:300px; --wide:200px;
+  display:flex; align-items:flex-end; gap:4px; flex-wrap:nowrap;
+  padding:14px 1rem 0;
 }
 .book {
-  position:relative; display:flex; align-items:center;
-  justify-content:center; text-align:center;
-  writing-mode:vertical-rl; cursor:pointer;
-  font-family:var(--f-mono); font-size:.76rem;
-  letter-spacing:.04em; line-height:1.55;
-  border-radius:2px 2px 0 0; padding:1rem 6px;
-  box-shadow:inset -2px 0 0 rgba(0,0,0,.18),
-    inset 2px 0 0 rgba(255,255,255,.07);
-  transition:transform .18s ease;
-  flex:none; overflow:hidden;
+  position:relative; flex:none; cursor:pointer;
+  width:var(--thick); height:var(--tall);
+  transform-style:preserve-3d;
+  transform-origin:var(--thick) 50%;
+  transform:perspective(1400px) translateX(0) rotateY(0deg);
+  transition:transform .6s ease, width .6s ease;
 }
-.book:hover, .book:focus-visible { transform:translateY(-9px); }
+.book:focus-visible { outline:2px solid var(--accent);
+  outline-offset:3px; }
+/* A book under the pointer turns a little and shows some cover.
+   A touch screen has no pointer, so there a tap picks the book. */
+@media (hover:hover) {
+  .book:not(.active):hover, .book:not(.active):focus-visible {
+    transform:perspective(1400px) translateX(0) rotateY(-28deg);
+    z-index:2;
+  }
+}
 .book.active {
-  transform:translateY(-11px);
-  box-shadow:0 0 0 2px var(--accent),
-    0 8px 22px rgba(86,70,200,.35);
+  width:var(--wide); z-index:1;
+  transform:perspective(1400px)
+    translateX(calc(-1 * var(--thick))) rotateY(-90deg);
 }
-.book.active:hover { transform:translateY(-11px); }
-.book.lean { transform:rotate(7deg) translateY(2px);
-  transform-origin:bottom left; margin-left:14px; margin-right:6px; }
-.book.lean:hover { transform:rotate(7deg) translateY(-7px); }
+.book-spine {
+  position:absolute; top:0; left:0;
+  width:var(--thick); height:var(--tall);
+  display:flex; align-items:center; justify-content:center;
+  writing-mode:vertical-rl; text-orientation:sideways;
+  white-space:nowrap; overflow:hidden;
+  font-family:var(--f-body); font-weight:500; font-size:1.1rem;
+  letter-spacing:.01em; color:var(--ink);
+  background:linear-gradient(90deg, rgba(255,255,255,.14),
+    rgba(255,255,255,0) 35%, rgba(0,0,0,.25)), var(--spine);
+  border-radius:2px 0 0 2px;
+}
+.book-cover {
+  position:absolute; top:0; left:var(--thick);
+  width:var(--wide); height:var(--tall); max-width:none;
+  object-fit:cover; border-radius:0 2px 2px 0;
+  transform-origin:left center; transform:rotateY(90deg);
+  box-shadow:inset 3px 0 4px rgba(0,0,0,.25),
+    0 0 0 1px rgba(255,255,255,.08);
+}
+/* A book with no cover image gets its title and author in type. */
+span.book-cover {
+  display:flex; flex-direction:column;
+  justify-content:space-between; padding:1.6rem 1.3rem;
+  background:var(--spine); color:var(--ink);
+  font-family:var(--f-body); font-size:1.7rem; line-height:1.15;
+}
+span.book-cover small {
+  font-family:var(--f-mono); font-size:.72rem;
+  letter-spacing:.1em; text-transform:uppercase;
+}
 .shelf-board { height:10px; background:var(--shelf); border-radius:2px;
   box-shadow:0 3px 0 rgba(0,0,0,.12); }
 .flat-stack { display:flex; align-items:center; gap:.75rem;
@@ -612,6 +653,7 @@ footer a:hover { color:var(--accent); }
     scrollbar-width:none; }
   .shelf-scroll::-webkit-scrollbar { display:none; }
   .shelf-inner { width:max-content; min-width:100%; }
-  .shelf { flex-wrap:nowrap; padding:0 .25rem; }
+  .shelf { --tall:240px; --wide:160px; flex-wrap:nowrap;
+    padding:0 .25rem; }
   .flat-stack { margin-left:.25rem; }
 }

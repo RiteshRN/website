@@ -1,4 +1,5 @@
 /* Bookshelf: a spine selects a book.
+   The book turns to show its cover.
    Its title and author show below the shelf.
    Without JS the page falls back to a plain list. */
 (function () {
@@ -21,6 +22,28 @@
       spines[k].classList.toggle(
         'active', +spines[k].dataset.idx === i);
     }
+    center(i);
+  }
+
+  /* Scrolls the shelf so that book i's cover is in the middle.
+     Every book to the left of book i shows only its spine, so
+     we add up those spines to find where the cover starts. */
+  function center(i) {
+    var scroller = document.querySelector('.shelf-scroll');
+    var shelf = document.querySelector('.shelf');
+    if (!scroller || !shelf) return;
+    var style = getComputedStyle(shelf);
+    var gap = parseFloat(style.columnGap);
+    var wide = parseFloat(style.getPropertyValue('--wide'));
+    var left = parseFloat(style.paddingLeft);
+    for (var j = 0; j < i; j++) {
+      var thick = spines[j].style.getPropertyValue('--thick');
+      left += parseFloat(thick) + gap;
+    }
+    scroller.scrollTo({
+      left: left + wide / 2 - scroller.clientWidth / 2,
+      behavior: 'smooth'
+    });
   }
 
   for (var i = 0; i < spines.length; i++) {
